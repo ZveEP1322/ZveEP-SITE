@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>ZveEP — Игровое Discord-сообщество</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #0c0c0e;
+      --surface-hover: #121216;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-neon: rgba(0, 240, 255, 0.55);
+      --text: #ffffff;
+      --text-muted: #9ca3af;
+      --neon: #00f0ff;
+      --neon-glow: 0 0 22px rgba(0, 240, 255, 0.45);
+      --white-glow: 0 0 35px rgba(255, 255, 255, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.08), transparent 45%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px, 44px 44px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    @media (pointer: fine) {
+      body, a, button, input {
+        cursor: none !important;
+      }
+    }
+
+    /* Кастомный курсор (ПК) и сияние вокруг пальца (Телефон) с плавной инерцией */
+    #cursor-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 7px;
+      height: 7px;
+      margin-left: -3.5px;
+      margin-top: -3.5px;
+      background: #ffffff;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      box-shadow: 0 0 10px #ffffff, 0 0 20px var(--neon);
+      transition: width 0.15s ease, height 0.15s ease, margin 0.15s ease, opacity 0.2s ease, background 0.15s ease;
+      opacity: 0;
+      will-change: transform;
+    }
+
+    #cursor-aura {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 240px;
+      height: 240px;
+      margin-left: -120px;
+      margin-top: -120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.26) 0%, rgba(0, 240, 255, 0.12) 40%, rgba(255, 255, 255, 0) 72%);
+      pointer-events: none;
+      z-index: 9998;
+      mix-blend-mode: screen;
+      transition: opacity 0.35s ease;
+      opacity: 0;
+      will-change: transform;
+    }
+
+    #cursor-aura.active {
+      opacity: 1;
+    }
+
+    #cursor-dot.active {
+      opacity: 1;
+    }
+
+    #cursor-dot.hovering {
+      width: 11px;
+      height: 11px;
+      margin-left: -5.5px;
+      margin-top: -5.5px;
+      background: var(--neon);
+    }
+
+    /* Плавающие при скролле иконки игр */
+    .floating-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .float-icon {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(12, 12, 14, 0.55);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.08);
+      backdrop-filter: blur(4px);
+      color: #ffffff;
+      opacity: 0.18;
+      transition: transform 0.15s ease-out, opacity 0.4s ease;
+      will-change: transform, opacity;
+    }
+
+    .float-icon svg {
+      width: 28px;
+      height: 28px;
+      stroke: var(--neon);
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .float-icon span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    @media (max-width: 768px) {
+      .float-icon {
+        padding: 8px 10px;
+        opacity: 0.15;
+      }
+      .float-icon svg {
+        width: 22px;
+        height: 22px;
+      }
+      .float-icon span {
+        font-size: 9px;
+      }
+      #cursor-aura {
+        width: 210px;
+        height: 210px;
+        margin-left: -105px;
+        margin-top: -105px;
+      }
+    }
+
+    /* Основной контейнер поверх фоновых иконок */
+    .wrapper {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Навигация */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(5, 5, 5, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--neon);
+      box-shadow: var(--neon-glow);
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      color: var(--neon);
+      background: rgba(0, 240, 255, 0.08);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: color 0.2s, text-shadow 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: #ffffff;
+      text-shadow: 0 0 12px var(--neon);
+    }
+
+    .btn-neon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #050505;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      border: 1px solid #ffffff;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .btn-neon:hover {
+      background: var(--neon);
+      border-color: var(--neon);
+      color: #050505;
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.75);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: transparent;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--neon);
+      box-shadow: var(--neon-glow);
+      color: var(--neon);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 63px;
+        left: 0;
+        right: 0;
+        background: rgba(5, 5, 5, 0.97);
+        border-bottom: 1px solid var(--border-neon);
+        padding: 20px;
+        gap: 16px;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+    }
+
+    /* Главный экран */
+    .hero {
+      padding: 80px 0 64px;
+      text-align: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-neon);
+      background: rgba(0, 240, 255, 0.06);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--neon);
+      margin-bottom: 24px;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.15);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon);
+      box-shadow: 0 0 10px var(--neon);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.6rem, 7vw, 4.6rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span {
+      color: var(--neon);
+      text-shadow: 0 0 28px rgba(0, 240, 255, 0.55);
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: 0 auto 32px;
+      color: var(--text-muted);
+      font-size: 1.08rem;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+
+    .game-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .game-tag {
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: #e5e7eb;
+    }
+
+    /* Секции */
+    section {
+      padding: 56px 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .section-head h2 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Фильтры игр */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      border-color: var(--neon);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.25);
+    }
+
+    /* Сетка игр с 3D-перспективой для прогиба карточек */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      perspective: 1100px;
+    }
+
+    @media (max-width: 900px) {
+      .games-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .games-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 3D-прогиб карточек при наведении мыши */
+    .tilt-card {
+      position: relative;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .tilt-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(0, 240, 255, 0.16),
+        rgba(255, 255, 255, 0.04) 35%,
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .tilt-card:hover::after {
+      opacity: 1;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .card:hover,
+    .card:active {
+      border-color: var(--neon);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), 0 0 26px rgba(0, 240, 255, 0.22);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .game-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--neon);
+      background: rgba(0, 240, 255, 0.06);
+      text-transform: uppercase;
+    }
+
+    .card h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* Виджет реальных активных сеансов Discord */
+    .live-box {
+      background: var(--surface);
+      border: 1px solid var(--border-neon);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.08);
+    }
+
+    .live-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .live-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .stat-chip strong {
+      color: var(--neon);
+    }
+
+    .members-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+      perspective: 1000px;
+    }
+
+    .member-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+    }
+
+    .member-item:hover {
+      border-color: var(--neon);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.18);
+    }
+
+    .member-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--neon);
+      object-fit: cover;
+      background: #141418;
+      flex-shrink: 0;
+    }
+
+    .member-info {
+      min-width: 0;
+    }
+
+    .member-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .member-game {
+      font-size: 0.78rem;
+      color: var(--neon);
+      font-family: 'JetBrains Mono', monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .widget-notice {
+      padding: 18px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    /* Команда (Только владелец) */
+    .owner-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 420px);
+      gap: 18px;
+      perspective: 1000px;
+    }
+
+    .owner-card {
+      background: var(--surface);
+      border: 1px solid var(--border-neon);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.12);
+    }
+
+    .owner-card:hover {
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6), 0 0 28px rgba(0, 240, 255, 0.26);
+    }
+
+    .owner-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      border: 1px solid var(--neon);
+      background: rgba(0, 240, 255, 0.1);
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: var(--neon);
+      flex-shrink: 0;
+    }
+
+    /* Правила (Аккордеон) */
+    .rules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rule-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .rule-item:hover {
+      border-color: rgba(0, 240, 255, 0.45);
+    }
+
+    .rule-header {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      padding: 16px 20px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .rule-header span.num {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--neon);
+      margin-right: 10px;
+    }
+
+    .rule-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.25s ease;
+      padding: 0 20px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .rule-item.open .rule-body {
+      max-height: 160px;
+      padding-bottom: 16px;
+    }
+
+    /* Нижняя плашка быстрого входа для телефона */
+    .mobile-dock {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding-bottom: 76px;
+      }
+      .mobile-dock {
+        display: flex;
+        position: fixed;
+        bottom: 12px;
+        left: 14px;
+        right: 14px;
+        z-index: 60;
+        background: rgba(10, 10, 12, 0.92);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--border-neon);
+        border-radius: 14px;
+        padding: 10px 14px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
+      }
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      margin-top: 40px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* Тост уведомление */
+    #toast {
+      position: fixed;
+      bottom: 84px;
+      right: 20px;
+      background: #ffffff;
+      color: #050505;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.6);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Кастомный курсор (ПК) и свечение вокруг пальца (Телефон) -->
+  <div id="cursor-aura"></div>
+  <div id="cursor-dot"></div>
+
+  <!-- Плавающие иконки игр при скролле -->
+  <div class="floating-layer" aria-hidden="true">
+    <div class="float-icon" data-speed="0.18" style="top: 14%; left: 5%;">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      <span>RUST</span>
+    </div>
+    <div class="float-icon" data-speed="-0.14" style="top: 22%; right: 6%;">
+      <svg viewBox="0 0 24 24"><path d="M4 17l6-6 4 4 6-8"/><circle cx="19" cy="7" r="2"/></svg>
+      <span>CS2</span>
+    </div>
+    <div class="float-icon" data-speed="0.22" style="top: 46%; left: 4%;">
+      <svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      <span>RUST MOBILE</span>
+    </div>
+    <div class="float-icon" data-speed="-0.19" style="top: 56%; right: 5%;">
+      <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      <span>MINECRAFT</span>
+    </div>
+    <div class="float-icon" data-speed="0.15" style="top: 76%; left: 7%;">
+      <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" transform="rotate(14 12 12)"/></svg>
+      <span>ROBLOX</span>
+    </div>
+    <div class="float-icon" data-speed="-0.21" style="top: 82%; right: 8%;">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="12 7 16 11 14 16 10 16 8 11"/></svg>
+      <span>REMATCH</span>
+    </div>
+  </div>
+
+  <!-- Шапка -->
+  <header>
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <div class="brand-badge">Z</div>
+        <span>ZveEP</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#games">Игры</a>
+        <a href="#live">Активные сеансы</a>
+        <a href="#team">Основатель</a>
+        <a href="#rules">Правила</a>
+      </nav>
+
+      <div style="display:flex; align-items:center; gap:10px;">
+        <a href="#" id="headerInviteBtn" target="_blank" rel="noopener" class="btn-neon">Войти в Discord</a>
+        <button class="mobile-menu-btn" id="menuToggle" aria-label="Меню">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrapper">
+    <!-- Главный экран -->
+    <section class="hero">
+      <div class="status-pill">
+        <span class="pulse-dot"></span>
+        <span>СЕРВЕР ZveEP • ПОИСК ТИММЕЙТОВ 24/7</span>
+      </div>
+
+      <h1>Твой главный игровой хаб — <span>ZveEP</span></h1>
+      <p>
+        Собирай пати для рейдов, рейтинговых каток, выживания и командных матчей. Без токсичности, с быстрым подбором напарников и живыми голосовыми каналами.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#" id="heroInviteBtn" target="_blank" rel="noopener" class="btn-neon">Присоединиться к ZveEP</a>
+        <button id="copyIdBtn" class="btn-outline">ID сервера: 1563120792127152158</button>
+      </div>
+
+      <div class="game-tags">
+        <span class="game-tag">RUST</span>
+        <span class="game-tag">CS2</span>
+        <span class="game-tag">RUST MOBILE</span>
+        <span class="game-tag">MINECRAFT</span>
+        <span class="game-tag">ROBLOX</span>
+        <span class="game-tag">REMATCH</span>
+      </div>
+    </section>
+
+    <!-- Игровые направления -->
+    <section id="games">
+      <div class="section-head">
+        <div>
+          <h2>Игровые направления</h2>
+          <p>Выбирай дисциплину и находи команду в пару кликов</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">Все игры (6)</button>
+        <button class="filter-btn" data-filter="survival">Выживание и шутеры</button>
+        <button class="filter-btn" data-filter="sandbox">Песочницы</button>
+        <button class="filter-btn" data-filter="sport">Спорт и мобайл</button>
+      </div>
+
+      <div class="games-grid" id="gamesGrid">
+        <article class="card tilt-card" data-cat="survival">
+          <div>
+            <div class="card-top" style="margin-bottom:12px;">
+              <span class="game-badge">SURVIVAL / PVP</span>
+            </div>
+            <h3>Rust</h3>
+            <p>Поиск клана, дуо/трио на вайп, рейды, строительство баз и совместные вылазки на монументы.</p>
+          </div>
+          <a href="#" class="btn-outline join-trigger" data-game="Rust">Найти пати в Rust</a>
+        </article>
+
+        <article class="card tilt-card" data-cat="survival">
+          <div>
+            <div class="card-top" style="margin-bottom:12px;">
+              <span class="game-badge">TACTICAL FPS</span>
+            </div>
+            <h3>Counter-Strike 2</h3>
+            <p>Сбор стаков в Premier, FACEIT и напарники. Чёткие коллы, тренировка раскидок и сыгранные пятёрки.</p>
+          </div>
+          <a href="#" class="btn-outline join-trigger" data-game="CS2">Найти пати в CS2</a>
+        </article>
+
+        <article class="card tilt-card" data-cat="sport">
+          <div>
+            <div class="card-top" style="margin-bottom:12px;">
+              <span class="game-badge">MOBILE SURVIVAL</span>
+            </div>
+            <h3>Rust Mobile</h3>
+            <p>Мобильные рейды, фарм ресурсов и защита базы в любое время дня и ночи с телефона.</p>
+          </div>
+          <a href="#" class="btn-outline join-trigger" data-game="Rust Mobile">Найти пати в Rust Mobile</a>
+        </article>
+
+        <article class="card tilt-card" data-cat="sandbox">
+          <div>
+            <div class="card-top" style="margin-bottom:12px;">
+              <span class="game-badge">SANDBOX / CO-OP</span>
+            </div>
+            <h3>Minecraft</h3>
+            <p>Выживание на приватных и публичных серверах, моды, мини-игры и масштабные совместные постройки.</p>
+          </div>
+          <a href="#" class="btn-outline join-trigger" data-game="Minecraft">Найти пати в Minecraft</a>
+        </article>
+
+        <article class="card tilt-card" data-cat="sandbox">
+          <div>
+            <div class="card-top" style="margin-bottom:12px;">
+              <span class="game-badge">PLATFORM / FUN</span>
+            </div>
+            <h3>Roblox</h3>
+            <p>Совместное прохождение популярных плейсов, симуляторов, хорроров и мини-игр компанией.</p>
+          </div>
+          <a href="#" class="btn-outline join-trigger" data-game="Roblox">Найти пати в Roblox</a>
+        </article>
+
+        <article class="card tilt-card" data-cat="sport">
+          <div>
+            <div class="card-top" style="margin-bottom:12px;">
+              <span class="game-badge">5V5 ACTION FOOTBALL</span>
+            </div>
+            <h3>Rematch</h3>
+            <p>Динамичные командные матчи 5 на 5 без фолов и остановок — собираем сыгранный состав на победу.</p>
+          </div>
+          <a href="#" class="btn-outline join-trigger" data-game="Rematch">Найти пати в Rematch</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Реальные активные сеансы через Discord Widget API -->
+    <section id="live">
+      <div class="section-head">
+        <div>
+          <h2>Активные сеансы</h2>
+          <p>Данные подгружаются напрямую с сервера Discord (ID: 1563120792127152158)</p>
+        </div>
+        <button id="refreshLiveBtn" class="btn-outline">Обновить онлайн</button>
+      </div>
+
+      <div class="live-box">
+        <div class="live-header">
+          <div class="live-stats">
+            <div class="stat-chip">Сервер: <strong id="serverNameDisplay">ZveEP</strong></div>
+            <div class="stat-chip">В сети: <strong id="onlineCountDisplay">—</strong></div>
+          </div>
+          <span style="font-size:0.8rem; color:var(--text-muted); font-family:'JetBrains Mono', monospace;" id="syncStatus">Синхронизация...</span>
+        </div>
+
+        <div id="membersContainer">
+          <div class="widget-notice">Подключение к Discord API...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Команда сервера (только основатель) -->
+    <section id="team">
+      <div class="section-head">
+        <div>
+          <h2>Администрация</h2>
+          <p>Руководство сообщества ZveEP</p>
+        </div>
+      </div>
+
+      <div class="owner-grid">
+        <div class="owner-card tilt-card">
+          <div class="owner-avatar">👑</div>
+          <div>
+            <span class="game-badge" style="margin-bottom:6px; display:inline-block;">OWNER / FOUNDER</span>
+            <h3 style="font-size:1.2rem; margin-bottom:4px;">Основатель ZveEP</h3>
+            <p style="color:var(--text-muted); font-size:0.88rem;">Создатель сервера и главный организатор игровых составов.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Правила -->
+    <section id="rules">
+      <div class="section-head">
+        <div>
+          <h2>Правила сервера</h2>
+          <p>Короткий свод для комфортной игры каждого участника</p>
+        </div>
+      </div>
+
+      <div class="rules-list">
+        <div class="rule-item open">
+          <button class="rule-header">
+            <div><span class="num">01</span>Уважение к участникам</div>
+            <span>+</span>
+          </button>
+          <div class="rule-body">
+            Запрещены прямые оскорбления, травля, разжигание конфликтов и токсичное поведение в чатах и голосовых каналах.
+          </div>
+        </div>
+
+        <div class="rule-item">
+          <button class="rule-header">
+            <div><span class="num">02</span>Честная игра без читов</div>
+            <span>+</span>
+          </button>
+          <div class="rule-body">
+            Поиск напарников для игры с запрещённым ПО, макросами или багоюзом приводит к мгновенному бану на сервере.
+          </div>
+        </div>
+
+        <div class="rule-item">
+          <button class="rule-header">
+            <div><span class="num">03</span>Никакого спама и рекламы</div>
+            <span>+</span>
+          </button>
+          <div class="rule-body">
+            Запрещена реклама сторонних Discord-серверов, скам-ссылок и флуд в текстовых каналах.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Нижняя закреплённая панель для смартфонов -->
+  <div class="mobile-dock">
+    <div>
+      <div style="font-weight:800; font-size:0.95rem;">ZveEP Discord</div>
+      <div style="font-size:0.75rem; color:var(--neon); font-family:'JetBrains Mono', monospace;" id="mobileOnlineText">Онлайн: проверка...</div>
+    </div>
+    <a href="#" id="mobileInviteBtn" target="_blank" rel="noopener" class="btn-neon" style="padding:8px 16px; font-size:0.85rem;">Войти</a>
+  </div>
+
+  <footer>
+    <div class="wrapper">
+      <p>© 2026 ZveEP Community • Rust • CS2 • Rust Mobile • Minecraft • Roblox • Rematch</p>
+    </div>
+  </footer>
+
+  <div id="toast">Скопировано!</div>
+
+  <script>
+    const GUILD_ID = "1563120792127152158";
+    const DEFAULT_DISCORD_URL = "https://discord.com/channels/1563120792127152158";
+    let currentInviteUrl = DEFAULT_DISCORD_URL;
+
+    // Уведомления
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    // Копирование ID
+    document.getElementById("copyIdBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(GUILD_ID);
+      showToast("ID сервера скопирован: " + GUILD_ID);
+    });
+
+    // Мобильное меню
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+    menuToggle.addEventListener("click", () => navLinks.classList.toggle("open"));
+    navLinks.querySelectorAll("a").forEach(a => a.addEventListener("click", () => navLinks.classList.remove("open")));
+
+    // Фильтры игр
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const gameCards = document.querySelectorAll("#gamesGrid .card");
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const cat = btn.dataset.filter;
+        gameCards.forEach(card => {
+          card.style.display = (cat === "all" || card.dataset.cat === cat) ? "flex" : "none";
+        });
+      });
+    });
+
+    // Аккордеон правил
+    document.querySelectorAll(".rule-header").forEach(header => {
+      header.addEventListener("click", () => {
+        header.parentElement.classList.toggle("open");
+      });
+    });
+
+    // Плавная инерция курсора-точки (быстрее) и светящейся области (чуть медленнее)
+    const cursorDot = document.getElementById("cursor-dot");
+    const cursorAura = document.getElementById("cursor-aura");
+
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let dotX = targetX;
+    let dotY = targetY;
+    let auraX = targetX;
+    let auraY = targetY;
+    let isPointerActive = false;
+    let isTouchMode = false;
+    let auraHideTimer = null;
+
+    // Коэффициенты плавности: точка догоняет быстрее (0.24), область отстаёт сильнее (0.11)
+    const DOT_EASE = 0.24;
+    const AURA_EASE = 0.11;
+
+    function animateCursor() {
+      dotX += (targetX - dotX) * DOT_EASE;
+      dotY += (targetY - dotY) * DOT_EASE;
+      auraX += (targetX - auraX) * AURA_EASE;
+      auraY += (targetY - auraY) * AURA_EASE;
+
+      if (isPointerActive) {
+        cursorAura.style.transform = `translate3d(${auraX}px, ${auraY}px, 0)`;
+        if (!isTouchMode) {
+          cursorDot.style.transform = `translate3d(${dotX}px, ${dotY}px, 0)`;
+        }
+      }
+      requestAnimationFrame(animateCursor);
+    }
+    requestAnimationFrame(animateCursor);
+
+    function setPointerTarget(x, y, touch = false) {
+      if (!isPointerActive) {
+        dotX = x;
+        dotY = y;
+        auraX = x;
+        auraY = y;
+      }
+      targetX = x;
+      targetY = y;
+      isPointerActive = true;
+      isTouchMode = touch;
+
+      cursorAura.classList.add("active");
+      if (!touch) {
+        cursorDot.classList.add("active");
+      } else {
+        cursorDot.classList.remove("active");
+        clearTimeout(auraHideTimer);
+        auraHideTimer = setTimeout(() => {
+          cursorAura.classList.remove("active");
+        }, 500);
+      }
+    }
+
+    window.addEventListener("mousemove", (e) => {
+      setPointerTarget(e.clientX, e.clientY, false);
+    }, { passive: true });
+
+    window.addEventListener("touchstart", (e) => {
+      if (e.touches.length > 0) {
+        setPointerTarget(e.touches[0].clientX, e.touches[0].clientY, true);
+      }
+    }, { passive: true });
+
+    window.addEventListener("touchmove", (e) => {
+      if (e.touches.length > 0) {
+        setPointerTarget(e.touches[0].clientX, e.touches[0].clientY, true);
+      }
+    }, { passive: true });
+
+    // Эффект 3D-прогиба карточек под курсором (вдавливание в сторону наведения)
+    function attachTiltEffect(root = document) {
+      root.querySelectorAll(".tilt-card").forEach(card => {
+        if (card.dataset.tiltBound) return;
+        card.dataset.tiltBound = "1";
+
+        card.addEventListener("mouseenter", () => {
+          cursorDot.classList.add("hovering");
+          card.style.transition = "transform 0.1s ease-out, border-color 0.25s ease, box-shadow 0.25s ease";
+        });
+
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const normX = (x / rect.width) - 0.5;   // от -0.5 до 0.5
+          const normY = (y / rect.height) - 0.5;  // от -0.5 до 0.5
+
+          // Инвертированный наклон создаёт ощущение, что угол под курсором прогибается внутрь
+          const rotateX = normY * 13;
+          const rotateY = -normX * 13;
+
+          card.style.setProperty("--mx", `${x}px`);
+          card.style.setProperty("--my", `${y}px`);
+          card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(0.985, 0.985, 0.985)`;
+        });
+
+        card.addEventListener("mouseleave", () => {
+          cursorDot.classList.remove("hovering");
+          card.style.transition = "transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease";
+          card.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
+        });
+      });
+    }
+
+    attachTiltEffect();
+
+    document.querySelectorAll("a, button").forEach(el => {
+      el.addEventListener("mouseenter", () => cursorDot.classList.add("hovering"));
+      el.addEventListener("mouseleave", () => cursorDot.classList.remove("hovering"));
+    });
+
+    // Плавающие иконки игр при скролле (работает и на ПК, и на телефоне)
+    const floatIcons = document.querySelectorAll(".float-icon");
+    function updateFloatingIcons() {
+      const scrollY = window.scrollY;
+      floatIcons.forEach((icon, idx) => {
+        const speed = parseFloat(icon.dataset.speed || "0.15");
+        const yOffset = scrollY * speed;
+        const xWobble = Math.sin(scrollY * 0.004 + idx) * 14;
+        icon.style.transform = `translate3d(${xWobble}px, ${yOffset}px, 0)`;
+      });
+    }
+    window.addEventListener("scroll", updateFloatingIcons, { passive: true });
+    updateFloatingIcons();
+
+    // Обновление ссылок приглашения и прямого перехода в Discord
+    function applyInviteUrl(url) {
+      const targetUrl = url || DEFAULT_DISCORD_URL;
+      currentInviteUrl = targetUrl;
+      ["headerInviteBtn", "heroInviteBtn", "mobileInviteBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.href = targetUrl;
+          el.target = "_blank";
+          el.rel = "noopener noreferrer";
+        }
+      });
+      document.querySelectorAll(".join-trigger").forEach(btn => {
+        btn.href = targetUrl;
+        btn.target = "_blank";
+        btn.rel = "noopener noreferrer";
+      });
+    }
+
+    // Сразу задаём ссылки перехода до загрузки виджета
+    applyInviteUrl(DEFAULT_DISCORD_URL);
+
+    // Реальные активные сеансы из Discord Widget API
+    async function loadDiscordWidget() {
+      const container = document.getElementById("membersContainer");
+      const onlineDisplay = document.getElementById("onlineCountDisplay");
+      const mobileOnline = document.getElementById("mobileOnlineText");
+      const syncStatus = document.getElementById("syncStatus");
+
+      syncStatus.textContent = "Обновление...";
+      try {
+        const res = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/widget.json`);
+        if (!res.ok) {
+          throw new Error("Widget disabled");
+        }
+        const data = await res.json();
+
+        if (data.instant_invite) {
+          applyInviteUrl(data.instant_invite);
+        }
+
+        const count = data.presence_count ?? (data.members ? data.members.length : 0);
+        onlineDisplay.textContent = count;
+        mobileOnline.textContent = `В сети: ${count}`;
+        syncStatus.textContent = "Онлайн • Live";
+
+        if (!data.members || data.members.length === 0) {
+          container.innerHTML = `<div class="widget-notice">Сейчас на сервере нет открытых активных сеансов. Заходи в Discord первым!</div>`;
+          return;
+        }
+
+        container.innerHTML = `<div class="members-list">${data.members.map(m => {
+          const gameText = m.game && m.game.name ? `Играет в ${m.game.name}` : (m.status === "dnd" ? "Не беспокоить" : m.status === "idle" ? "Отошёл" : "В сети");
+          const avatar = m.avatar_url || "";
+          return `
+            <div class="member-item tilt-card">
+              <img class="member-avatar" src="${avatar}" alt="${m.username}" loading="lazy">
+              <div class="member-info">
+                <div class="member-name">${m.username}</div>
+                <div class="member-game">${gameText}</div>
+              </div>
+            </div>
+          `;
+        }).join("")}</div>`;
+        attachTiltEffect(container);
+      } catch (err) {
+        onlineDisplay.textContent = "—";
+        mobileOnline.textContent = "Виджет ожидает включения";
+        syncStatus.textContent = "Ожидание виджета";
+        container.innerHTML = `
+          <div class="widget-notice">
+            <strong>Виджет сервера ещё не включён в настройках Discord.</strong><br>
+            Чтобы здесь отображались реальные игроки и их активные игры, зайди в Discord: <em>Настройки сервера → Вовлечённость (или Виджет) → Включить виджет сервера</em>. После включения список обновится автоматически.
+          </div>
+        `;
+      }
+    }
+
+    document.getElementById("refreshLiveBtn").addEventListener("click", loadDiscordWidget);
+    loadDiscordWidget();
+    setInterval(loadDiscordWidget, 30000);
+  </script>
+</body>
+</html>
