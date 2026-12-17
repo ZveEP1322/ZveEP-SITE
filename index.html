@@ -389,7 +389,32 @@
       gap: 10px;
     }
 
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      background: rgba(0, 240, 255, 0.08);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.14);
+      flex-shrink: 0;
+    }
+
+    .card-icon svg {
+      width: 21px;
+      height: 21px;
+      stroke: var(--neon);
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     .game-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       padding: 6px 14px;
       border-radius: 8px;
       background: var(--surface);
@@ -397,6 +422,17 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.8rem;
       color: #e5e7eb;
+    }
+
+    .game-tag svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--neon);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
     }
 
     /* Секции */
@@ -864,7 +900,7 @@
     <section class="hero">
       <div class="status-pill">
         <span class="pulse-dot"></span>
-        <span>СЕРВЕР ZveEP • ПОИСК ТИММЕЙТОВ 24/7</span>
+        <span id="heroStatsPill">СЕРВЕР ZveEP • ПОИСК ТИММЕЙТОВ 24/7</span>
       </div>
 
       <h1>Твой главный игровой хаб — <span>ZveEP</span></h1>
@@ -878,12 +914,12 @@
       </div>
 
       <div class="game-tags">
-        <span class="game-tag">RUST</span>
-        <span class="game-tag">CS2</span>
-        <span class="game-tag">RUST MOBILE</span>
-        <span class="game-tag">MINECRAFT</span>
-        <span class="game-tag">ROBLOX</span>
-        <span class="game-tag">REMATCH</span>
+        <span class="game-tag"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>RUST</span>
+        <span class="game-tag"><svg viewBox="0 0 24 24"><path d="M4 17l6-6 4 4 6-8"/><circle cx="19" cy="7" r="2"/></svg>CS2</span>
+        <span class="game-tag"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>RUST MOBILE</span>
+        <span class="game-tag"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>MINECRAFT</span>
+        <span class="game-tag"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" transform="rotate(14 12 12)"/></svg>ROBLOX</span>
+        <span class="game-tag"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="12 7 16 11 14 16 10 16 8 11"/></svg>REMATCH</span>
       </div>
     </section>
 
@@ -907,6 +943,7 @@
         <article class="card tilt-card" data-cat="survival">
           <div>
             <div class="card-top" style="margin-bottom:12px;">
+              <div class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div>
               <span class="game-badge">SURVIVAL / PVP</span>
             </div>
             <h3>Rust</h3>
@@ -918,6 +955,7 @@
         <article class="card tilt-card" data-cat="survival">
           <div>
             <div class="card-top" style="margin-bottom:12px;">
+              <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M4 17l6-6 4 4 6-8"/><circle cx="19" cy="7" r="2"/></svg></div>
               <span class="game-badge">TACTICAL FPS</span>
             </div>
             <h3>Counter-Strike 2</h3>
@@ -929,6 +967,7 @@
         <article class="card tilt-card" data-cat="sport">
           <div>
             <div class="card-top" style="margin-bottom:12px;">
+              <div class="card-icon"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
               <span class="game-badge">MOBILE SURVIVAL</span>
             </div>
             <h3>Rust Mobile</h3>
@@ -940,6 +979,7 @@
         <article class="card tilt-card" data-cat="sandbox">
           <div>
             <div class="card-top" style="margin-bottom:12px;">
+              <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
               <span class="game-badge">SANDBOX / CO-OP</span>
             </div>
             <h3>Minecraft</h3>
@@ -951,6 +991,7 @@
         <article class="card tilt-card" data-cat="sandbox">
           <div>
             <div class="card-top" style="margin-bottom:12px;">
+              <div class="card-icon"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" transform="rotate(14 12 12)"/></svg></div>
               <span class="game-badge">PLATFORM / FUN</span>
             </div>
             <h3>Roblox</h3>
@@ -962,6 +1003,7 @@
         <article class="card tilt-card" data-cat="sport">
           <div>
             <div class="card-top" style="margin-bottom:12px;">
+              <div class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="12 7 16 11 14 16 10 16 8 11"/></svg></div>
               <span class="game-badge">5V5 ACTION FOOTBALL</span>
             </div>
             <h3>Rematch</h3>
@@ -986,6 +1028,7 @@
         <div class="live-header">
           <div class="live-stats">
             <div class="stat-chip">Сервер: <strong id="serverNameDisplay">ZveEP</strong></div>
+            <div class="stat-chip">Всего участников: <strong id="totalMembersDisplay">—</strong></div>
             <div class="stat-chip">В сети: <strong id="onlineCountDisplay">—</strong></div>
           </div>
           <span style="font-size:0.8rem; color:var(--text-muted); font-family:'JetBrains Mono', monospace;" id="syncStatus">Синхронизация...</span>
@@ -1276,14 +1319,47 @@
     // Сразу задаём ссылки перехода до загрузки виджета
     applyInviteUrl(DEFAULT_DISCORD_URL);
 
-    // Реальные активные сеансы из Discord Widget API
+    // Загрузка общего числа участников и онлайна по постоянному инвайту Discord (bqxjWK8CCB)
+    const INVITE_CODE = "bqxjWK8CCB";
+    async function loadInviteCounts() {
+      const totalDisplay = document.getElementById("totalMembersDisplay");
+      const onlineDisplay = document.getElementById("onlineCountDisplay");
+      const mobileOnline = document.getElementById("mobileOnlineText");
+      const heroPill = document.getElementById("heroStatsPill");
+      try {
+        const res = await fetch(`https://discord.com/api/v9/invites/${INVITE_CODE}?with_counts=true`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const total = data.approximate_member_count;
+        const online = data.approximate_presence_count;
+        if (typeof total === "number") {
+          totalDisplay.textContent = total;
+          if (typeof online === "number") {
+            onlineDisplay.textContent = online;
+            mobileOnline.textContent = `Участников: ${total} • В сети: ${online}`;
+            heroPill.textContent = `СЕРВЕР ZveEP • ${total} УЧАСТНИКОВ • ${online} В СЕТИ`;
+          } else {
+            mobileOnline.textContent = `Участников: ${total}`;
+            heroPill.textContent = `СЕРВЕР ZveEP • ${total} УЧАСТНИКОВ`;
+          }
+        }
+        return data;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Реальные активные сеансы из Discord Widget API + общее количество участников
     async function loadDiscordWidget() {
       const container = document.getElementById("membersContainer");
       const onlineDisplay = document.getElementById("onlineCountDisplay");
+      const totalDisplay = document.getElementById("totalMembersDisplay");
       const mobileOnline = document.getElementById("mobileOnlineText");
       const syncStatus = document.getElementById("syncStatus");
 
       syncStatus.textContent = "Обновление...";
+      const inviteData = await loadInviteCounts();
+
       try {
         const res = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/widget.json`);
         if (!res.ok) {
@@ -1291,13 +1367,13 @@
         }
         const data = await res.json();
 
-        if (data.instant_invite) {
-          applyInviteUrl(data.instant_invite);
-        }
-
         const count = data.presence_count ?? (data.members ? data.members.length : 0);
-        onlineDisplay.textContent = count;
-        mobileOnline.textContent = `В сети: ${count}`;
+        if (onlineDisplay.textContent === "—") {
+          onlineDisplay.textContent = count;
+        }
+        if (totalDisplay.textContent === "—") {
+          mobileOnline.textContent = `В сети: ${count}`;
+        }
         syncStatus.textContent = "Онлайн • Live";
 
         if (!data.members || data.members.length === 0) {
@@ -1320,13 +1396,17 @@
         }).join("")}</div>`;
         attachTiltEffect(container);
       } catch (err) {
-        onlineDisplay.textContent = "—";
-        mobileOnline.textContent = "Виджет ожидает включения";
-        syncStatus.textContent = "Ожидание виджета";
+        if (inviteData && typeof inviteData.approximate_member_count === "number") {
+          syncStatus.textContent = "Онлайн по приглашению";
+        } else {
+          onlineDisplay.textContent = "—";
+          mobileOnline.textContent = "Виджет ожидает включения";
+          syncStatus.textContent = "Ожидание виджета";
+        }
         container.innerHTML = `
           <div class="widget-notice">
             <strong>Виджет сервера ещё не включён в настройках Discord.</strong><br>
-            Чтобы здесь отображались реальные игроки и их активные игры, зайди в Discord: <em>Настройки сервера → Вовлечённость (или Виджет) → Включить виджет сервера</em>. После включения список обновится автоматически.
+            Общее количество участников и онлайн выше подтягиваются автоматически, а чтобы здесь отображались ники игроков и их активные игры, зайди в Discord: <em>Настройки сервера → Вовлечённость (или Виджет) → Включить виджет сервера</em>.
           </div>
         `;
       }
